@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  name      String
+  role      String   @default("user") // admin, user
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id            Int            @id @default(autoincrement())
+  code          String         @unique
+  name          String
+  type          String         @default("unit") // unit, dose
+  stockQuantity Int            @default(0)
+  minStock      Int            @default(0)
+  costPrice     Float          @default(0)
+  sellPrice     Float          @default(0)
+  logs          InventoryLog[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model InventoryLog {
+  id          Int      @id @default(autoincrement())
+  productId   Int
+  productName String
+  type        String   // entry, exit, count, sale
+  quantity    Int
+  reason      String?
+  costPrice   Float
+  sellPrice   Float
+  totalValue  Float
+  totalProfit Float
+  createdAt   DateTime @default(now())
+  product     Product  @relation(fields: [productId], references: [id])
+}
+
+model Sale {
+  id            Int        @id @default(autoincrement())
+  totalAmount   Float
+  totalCost     Float
+  totalProfit   Float
+  paymentMethod String     @default("money")
+  items         SaleItem[]
+  createdAt     DateTime   @default(now())
+}
+
+model SaleItem {
+  id          Int    @id @default(autoincrement())
+  saleId      Int
+  productId   Int
+  name        String
+  quantity    Int
+  priceAtSale Float
+  costAtSale  Float
+  type        String @default("unit")
+  sale        Sale   @relation(fields: [saleId], references: [id])
+}
