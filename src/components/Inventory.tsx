@@ -338,7 +338,7 @@ function AdjustStockForm({ products, initialType, onClose }: { products: Product
               value={productSearch}
               onChange={(e) => {
                 setProductSearch(e.target.value);
-                if (selectedProductId) setSelectedProductId("");
+                if (selectedProductId) setSelectedProductId(null);
               }}
             />
             {productSearch && !selectedProductId && (

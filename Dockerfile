@@ -40,6 +40,6 @@ COPY --from=builder /app/server.ts ./server.ts
 # For production, it's better to compile server.ts to JS.
 # But for now, using tsx in the image is simpler as per AI studio constraints.
 
-EXPOSE 3000
+EXPOSE 3001
 
-CMD ["npx", "tsx", "server.ts"]
+CMD npx prisma db push --accept-data-loss && npx tsx server.ts
