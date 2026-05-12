@@ -47,8 +47,15 @@ function SidebarItem({ to, icon: Icon, label, active }: { to: string, icon: any,
 }
 
 function Layout({ children, user, onLogout }: { children: ReactNode, user: User, onLogout: () => void }) {
-  const [isSidebarOpen, setSidebarOpen] = useState(true);
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    // Close sidebar on mobile when navigating
+    if (window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
+  }, [location.pathname]);
 
   const menuItems = [
     { to: "/", icon: LayoutDashboard, label: "Dashboard" },
@@ -58,20 +65,41 @@ function Layout({ children, user, onLogout }: { children: ReactNode, user: User,
   ];
 
   return (
-    <div className="flex min-h-screen bg-bg-main text-zinc-300 font-sans">
+    <div className="flex min-h-screen bg-bg-main text-zinc-300 font-sans overflow-x-hidden">
+      {/* Mobile Overlay */}
+      <AnimatePresence>
+        {isSidebarOpen && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSidebarOpen(false)}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[45] md:hidden"
+          />
+        )}
+      </AnimatePresence>
+
       {/* Sidebar */}
       <aside 
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-64 bg-bg-panel border-r border-border-subtle transition-transform duration-300 transform md:relative md:translate-x-0",
-          !isSidebarOpen && "-translate-x-full md:hidden"
+          "fixed inset-y-0 left-0 z-50 w-64 bg-bg-panel border-r border-border-subtle transition-transform duration-300 transform md:relative md:translate-x-0 h-screen",
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         )}
       >
-        <div className="p-6 flex flex-col h-full">
-          <div className="flex items-center gap-3 mb-10 px-2">
-            <div className="w-8 h-8 bg-brand-primary rounded-lg flex items-center justify-center text-black font-bold shadow-lg shadow-brand-primary/10">
-              <Beer size={18} />
+        <div className="p-6 flex flex-col h-full overflow-y-auto">
+          <div className="flex items-center justify-between mb-10 px-2 lg:justify-start">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-brand-primary rounded-lg flex items-center justify-center text-black font-bold shadow-lg shadow-brand-primary/10">
+                <Beer size={18} />
+              </div>
+              <h1 className="text-xl font-semibold tracking-tight text-white uppercase">Bardo<span className="text-zinc-500">Tite</span></h1>
             </div>
-            <h1 className="text-xl font-semibold tracking-tight text-white uppercase">Bardo<span className="text-zinc-500">Tite</span></h1>
+            <button 
+              onClick={() => setSidebarOpen(false)}
+              className="md:hidden p-2 text-zinc-500 hover:text-white"
+            >
+              <X size={20} />
+            </button>
           </div>
 
           <nav className="flex-1 flex flex-col gap-1">

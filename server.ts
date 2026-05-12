@@ -186,10 +186,24 @@ app.get("/api/inventory/logs", async (req, res) => {
 });
 
 app.post("/api/inventory/logs", authenticateToken, async (req, res) => {
+  const { productId, productName, type, quantity, reason, costPrice, sellPrice, totalValue, totalProfit } = req.body;
   try {
-    const log = await prisma.inventoryLog.create({ data: req.body });
+    const log = await prisma.inventoryLog.create({
+      data: {
+        productId: Number(productId),
+        productName,
+        type,
+        quantity: Number(quantity),
+        reason,
+        costPrice: Number(costPrice),
+        sellPrice: Number(sellPrice),
+        totalValue: Number(totalValue),
+        totalProfit: Number(totalProfit)
+      }
+    });
     res.json(log);
   } catch (error) {
+    console.error(error);
     res.status(400).json({ error: "Erro ao criar log" });
   }
 });
