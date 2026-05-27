@@ -215,6 +215,7 @@ export default function Products() {
               className="relative bg-white border border-zinc-200 w-full max-w-2xl rounded-3xl overflow-hidden shadow-xl"
             >
               <ProductForm 
+                products={products}
                 initialData={editingProduct || undefined} 
                 onClose={() => { setIsAdding(false); setEditingProduct(null); loadProducts(); }} 
               />
@@ -226,10 +227,20 @@ export default function Products() {
   );
 }
 
-function ProductForm({ initialData, onClose }: { initialData?: Product, onClose: () => void }) {
+function ProductForm({ products = [], initialData, onClose }: { products?: Product[], initialData?: Product, onClose: () => void }) {
   const [formData, setFormData] = useState<Partial<Product>>(() => {
     if (initialData) return initialData;
-    const generated = "PRD" + String(Math.floor(100000 + Math.random() * 900000));
+    
+    const numbers = products
+      .map(p => {
+        const parsed = parseInt(p.code, 10);
+        return isNaN(parsed) ? 0 : parsed;
+      })
+      .filter(num => num > 0);
+    
+    const nextNum = numbers.length > 0 ? Math.max(...numbers) + 1 : 1;
+    const generated = String(nextNum).padStart(2, '0');
+    
     return {
       code: generated,
       type: 'unit',
@@ -350,6 +361,7 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
               value={costPriceStr}
               onChange={(e) => handleCostChange(e.target.value)}
               onBlur={handleCostBlur}
+              onFocus={(e) => e.target.select()}
             />
           </div>
           <div className="space-y-2 flex flex-col">
@@ -361,6 +373,7 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
               value={sellPriceStr}
               onChange={(e) => handleSellChange(e.target.value)}
               onBlur={handleSellBlur}
+              onFocus={(e) => e.target.select()}
             />
           </div>
         </div>
@@ -374,6 +387,7 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
               className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-bold font-mono"
               value={formData.stockQuantity ?? 0}
               onChange={(e) => setFormData({ ...formData, stockQuantity: parseInt(e.target.value) })}
+              onFocus={(e) => e.target.select()}
             />
           </div>
           <div className="space-y-2 flex flex-col">
@@ -384,6 +398,7 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
               className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-bold font-mono"
               value={formData.minStock ?? 5}
               onChange={(e) => setFormData({ ...formData, minStock: parseInt(e.target.value) })}
+              onFocus={(e) => e.target.select()}
             />
           </div>
         </div>
