@@ -227,14 +227,66 @@ export default function Products() {
 }
 
 function ProductForm({ initialData, onClose }: { initialData?: Product, onClose: () => void }) {
-  const [formData, setFormData] = useState<Partial<Product>>(initialData || {
-    type: 'unit',
-    costPrice: 0,
-    sellPrice: 0,
-    stockQuantity: 0,
-    minStock: 5
+  const [formData, setFormData] = useState<Partial<Product>>(() => {
+    if (initialData) return initialData;
+    const generated = "PRD" + String(Math.floor(100000 + Math.random() * 900000));
+    return {
+      code: generated,
+      type: 'unit',
+      costPrice: 0,
+      sellPrice: 0,
+      stockQuantity: 0,
+      minStock: 5
+    };
   });
   const [loading, setLoading] = useState(false);
+
+  // Currency formatted string states for friendly localized typing (e.g. 10.50 -> 10,50)
+  const [costPriceStr, setCostPriceStr] = useState<string>(() => {
+    if (initialData?.costPrice !== undefined) {
+      return initialData.costPrice.toFixed(2).replace('.', ',');
+    }
+    return "0,00";
+  });
+  
+  const [sellPriceStr, setSellPriceStr] = useState<string>(() => {
+    if (initialData?.sellPrice !== undefined) {
+      return initialData.sellPrice.toFixed(2).replace('.', ',');
+    }
+    return "0,00";
+  });
+
+  const handleCostChange = (val: string) => {
+    const sanitized = val.replace(/[^0-9,.]/g, '');
+    setCostPriceStr(sanitized);
+    const cleanFloatStr = sanitized.replace(',', '.');
+    const parsed = parseFloat(cleanFloatStr);
+    setFormData(prev => ({ ...prev, costPrice: isNaN(parsed) ? 0 : parsed }));
+  };
+
+  const handleCostBlur = () => {
+    const cleanFloatString = costPriceStr.replace(',', '.');
+    const parsed = parseFloat(cleanFloatString);
+    const valid = isNaN(parsed) ? 0 : parsed;
+    setCostPriceStr(valid.toFixed(2).replace('.', ','));
+    setFormData(prev => ({ ...prev, costPrice: valid }));
+  };
+
+  const handleSellChange = (val: string) => {
+    const sanitized = val.replace(/[^0-9,.]/g, '');
+    setSellPriceStr(sanitized);
+    const cleanFloatStr = sanitized.replace(',', '.');
+    const parsed = parseFloat(cleanFloatStr);
+    setFormData(prev => ({ ...prev, sellPrice: isNaN(parsed) ? 0 : parsed }));
+  };
+
+  const handleSellBlur = () => {
+    const cleanFloatString = sellPriceStr.replace(',', '.');
+    const parsed = parseFloat(cleanFloatString);
+    const valid = isNaN(parsed) ? 0 : parsed;
+    setSellPriceStr(valid.toFixed(2).replace('.', ','));
+    setFormData(prev => ({ ...prev, sellPrice: valid }));
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -269,13 +321,11 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
       <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2 flex flex-col">
-            <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Código Único (CÓD)</label>
+            <label className="text-[10px] font-black uppercase text-zinc-400 tracking-widest ml-1">Código Único (Gerado Auto)</label>
             <input 
-              required
-              placeholder="Ex: CER-01"
-              className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 placeholder:text-zinc-300 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-bold uppercase"
+              disabled
+              className="bg-zinc-100/70 border border-zinc-200 rounded-xl p-4 text-zinc-500 font-mono text-xs font-bold uppercase cursor-not-allowed select-none"
               value={formData.code || ''}
-              onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
             />
           </div>
           <div className="space-y-2 flex flex-col">
@@ -294,23 +344,23 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
           <div className="space-y-2 flex flex-col">
             <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Preço de Custo (R$)</label>
             <input 
-              type="number"
-              step="0.01"
+              type="text"
               required
               className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-bold font-mono"
-              value={formData.costPrice || 0}
-              onChange={(e) => setFormData({ ...formData, costPrice: parseFloat(e.target.value) })}
+              value={costPriceStr}
+              onChange={(e) => handleCostChange(e.target.value)}
+              onBlur={handleCostBlur}
             />
           </div>
           <div className="space-y-2 flex flex-col">
             <label className="text-[10px] font-black uppercase text-brand-primary tracking-widest ml-1">Preço de Venda (R$)</label>
             <input 
-              type="number"
-              step="0.01"
+              type="text"
               required
               className="bg-zinc-50 border border-brand-primary/20 rounded-xl p-4 text-zinc-900 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-sm font-black font-mono shadow-sm"
-              value={formData.sellPrice || 0}
-              onChange={(e) => setFormData({ ...formData, sellPrice: parseFloat(e.target.value) })}
+              value={sellPriceStr}
+              onChange={(e) => handleSellChange(e.target.value)}
+              onBlur={handleSellBlur}
             />
           </div>
         </div>

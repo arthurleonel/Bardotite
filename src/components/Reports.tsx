@@ -13,9 +13,8 @@ export default function Reports() {
   const [logs, setLogs] = useState<InventoryLog[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
-  const [timeRange, setTimeRange] = useState("month");
   
-  // Custom date range state
+  // Custom date range state - defaults to current month
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
@@ -66,36 +65,14 @@ export default function Reports() {
 
     if (log.createdAt?.toDate) {
       const logDate = log.createdAt.toDate();
-      const now = new Date();
       
-      if (timeRange === "today") {
-        return logDate.toDateString() === now.toDateString();
+      if (startDate) {
+        const start = new Date(startDate + "T00:00:00");
+        if (logDate < start) return false;
       }
-      if (timeRange === "week") {
-        const cutoff = new Date();
-        cutoff.setDate(now.getDate() - 7);
-        return logDate >= cutoff;
-      }
-      if (timeRange === "month") {
-        // Current month
-        return logDate.getMonth() === now.getMonth() && logDate.getFullYear() === now.getFullYear();
-      }
-      if (timeRange === "year") {
-        return logDate.getFullYear() === now.getFullYear();
-      }
-      if (timeRange === "custom") {
-        if (startDate) {
-          const start = new Date(startDate + "T00:00:00");
-          if (logDate < start) return false;
-        }
-        if (endDate) {
-          const end = new Date(endDate + "T23:59:59");
-          if (logDate > end) return false;
-        }
-        return true;
-      }
-      if (timeRange === "all") {
-        return true;
+      if (endDate) {
+        const end = new Date(endDate + "T23:59:59");
+        if (logDate > end) return false;
       }
     }
     return true;
@@ -130,48 +107,33 @@ export default function Reports() {
           <p className="text-zinc-400 text-[10px] font-black uppercase tracking-widest mt-1">Acompanhamento de despesas, receitas e rentabilidade</p>
         </div>
         
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <div className="relative">
-            <select 
-              value={timeRange}
-              onChange={(e) => {
-                setTimeRange(e.target.value);
-                setExpandedLogs({}); // Reset accordions on period change
-              }}
-              className="w-full sm:w-64 bg-white border border-border-subtle text-zinc-700 pl-4 pr-10 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest focus:outline-none focus:border-brand-primary appearance-none hover:border-zinc-350 transition-colors shadow-sm cursor-pointer"
-            >
-              <option value="month">Este Mês</option>
-              <option value="today">Hoje</option>
-              <option value="week">Últimos 7 dias</option>
-              <option value="year">Este Ano</option>
-              <option value="custom">Filtrar por Período (Calendário)</option>
-              <option value="all">Todo o Período</option>
-            </select>
-            <Calendar size={13} className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-400" />
-          </div>
-
-          {timeRange === "custom" && (
-            <div className="flex items-center gap-2 animate-fade-in">
-              <div className="flex items-center gap-1.5 bg-white border border-border-subtle rounded-xl px-3 py-1.5 shadow-sm">
-                <span className="text-[8px] font-black uppercase text-zinc-400">De</span>
-                <input 
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="bg-transparent border-none text-[10px] font-bold text-zinc-800 outline-none p-1 focus:ring-0 uppercase cursor-pointer"
-                />
-              </div>
-              <div className="flex items-center gap-1.5 bg-white border border-border-subtle rounded-xl px-3 py-1.5 shadow-sm">
-                <span className="text-[8px] font-black uppercase text-zinc-400">Até</span>
-                <input 
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="bg-transparent border-none text-[10px] font-bold text-zinc-800 outline-none p-1 focus:ring-0 uppercase cursor-pointer"
-                />
-              </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-zinc-50 border border-zinc-200 rounded-2xl p-2">
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 bg-white border border-border-subtle rounded-xl px-3 py-1.5 shadow-sm">
+              <span className="text-[8px] font-black uppercase text-zinc-400">De</span>
+              <input 
+                type="date"
+                value={startDate}
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  setExpandedLogs({});
+                }}
+                className="bg-transparent border-none text-[10px] font-bold text-zinc-800 outline-none p-1 focus:ring-0 uppercase cursor-pointer"
+              />
             </div>
-          )}
+            <div className="flex items-center gap-1.5 bg-white border border-border-subtle rounded-xl px-3 py-1.5 shadow-sm">
+              <span className="text-[8px] font-black uppercase text-zinc-400">Até</span>
+              <input 
+                type="date"
+                value={endDate}
+                onChange={(e) => {
+                  setEndDate(e.target.value);
+                  setExpandedLogs({});
+                }}
+                className="bg-transparent border-none text-[10px] font-bold text-zinc-800 outline-none p-1 focus:ring-0 uppercase cursor-pointer"
+              />
+            </div>
+          </div>
         </div>
       </div>
 
