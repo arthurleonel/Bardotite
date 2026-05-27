@@ -17,7 +17,7 @@ export default function Inventory() {
   const [products, setProducts] = useState<Product[]>([]);
   const [logs, setLogs] = useState<InventoryLog[]>([]);
   const [isAdjusting, setIsAdjusting] = useState(false);
-  const [initialType, setInitialType] = useState<'entry' | 'exit' | 'count'>('entry');
+  const [initialType, setInitialType] = useState<'entry' | 'exit'>('entry');
   const [loading, setLoading] = useState(true);
 
   // Filtros do Histórico
@@ -60,25 +60,32 @@ export default function Inventory() {
     return matchesSearch && matchesType;
   });
 
-  const openAdjustment = (type: 'entry' | 'exit' | 'count' = 'entry') => {
+  const openAdjustment = (type: 'entry' | 'exit' = 'entry') => {
     setInitialType(type);
     setIsAdjusting(true);
   };
 
   return (
-    <div className="p-4 md:p-8 space-y-6">
+    <div className="p-4 md:p-8 space-y-6 max-w-[1600px] mx-auto pb-24">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-light text-white tracking-tight uppercase">Controle de <span className="font-bold">Estoque</span></h1>
-          <p className="text-zinc-500 font-bold uppercase text-[10px] tracking-widest mt-1">Realize entradas, saídas e conferências semanais</p>
+          <h1 className="text-2xl md:text-3xl font-light text-zinc-950 tracking-tight uppercase">Controle de <span className="font-bold">Estoque</span></h1>
+          <p className="text-zinc-400 text-[10px] font-black uppercase tracking-widest mt-1">Gerencie a entrada e saída de mercadorias no sistema</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2">
           <button 
-            onClick={() => openAdjustment('count')}
-            className="bg-brand-primary hover:bg-amber-400 text-black px-6 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand-primary/10 active:scale-95 text-xs uppercase tracking-widest"
+            onClick={() => openAdjustment('entry')}
+            className="bg-brand-accent hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-black transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95 text-xs uppercase tracking-widest"
           >
-            <ClipboardCheck size={16} />
-            <span>Conferência de Estoque</span>
+            <Plus size={15} strokeWidth={3} />
+            <span>Registrar Entrada</span>
+          </button>
+          <button 
+            onClick={() => openAdjustment('exit')}
+            className="bg-brand-danger hover:bg-rose-705 text-white px-5 py-3 rounded-xl font-black transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95 text-xs uppercase tracking-widest"
+          >
+            <ArrowDownLeft size={15} strokeWidth={3} />
+            <span>Registrar Saída</span>
           </button>
         </div>
       </div>
@@ -89,76 +96,75 @@ export default function Inventory() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
             <div className="flex items-center gap-2">
               <History size={16} className="text-brand-primary" />
-              <h2 className="text-lg font-bold text-white uppercase tracking-tight">Histórico</h2>
+              <h2 className="text-lg font-bold text-zinc-900 uppercase tracking-tight">Histórico de Movimentações</h2>
             </div>
-            {/* Mobile Filters */}
+            {/* Table Filters */}
             <div className="flex flex-col gap-2 w-full sm:w-auto">
               <div className="relative">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-600" />
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input 
                   placeholder="Pesquisar produto..."
-                  className="w-full sm:w-64 bg-zinc-900 border border-zinc-800 rounded-xl py-2 pl-9 pr-4 text-[10px] font-black uppercase text-white placeholder:text-zinc-700"
+                  className="w-full sm:w-64 bg-white border border-border-subtle rounded-xl py-2.5 pl-9 pr-4 text-[10px] font-black uppercase text-zinc-800 placeholder:text-zinc-300 outline-none focus:border-brand-primary transition-colors"
                   value={logSearch}
                   onChange={(e) => setLogSearch(e.target.value)}
                 />
               </div>
               <div className="flex gap-2">
                 <select 
-                  className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-[10px] font-black uppercase text-zinc-500"
+                  className="flex-1 bg-white border border-border-subtle rounded-xl px-3 py-2 text-[10px] font-black uppercase text-zinc-650 outline-none"
                   value={logType}
                   onChange={(e) => setLogType(e.target.value)}
                 >
-                  <option value="all">TODOS TIPOS</option>
+                  <option value="all">TODOS OS FLUXOS</option>
                   <option value="entry">ENTRADAS</option>
                   <option value="exit">SAÍDAS</option>
                 </select>
                 <select 
-                  className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-[10px] font-black uppercase text-zinc-500"
+                  className="flex-1 bg-white border border-border-subtle rounded-xl px-3 py-2 text-[10px] font-black uppercase text-zinc-650 outline-none"
                   value={logDays}
                   onChange={(e) => setLogDays(e.target.value)}
                 >
-                  <option value="7">7 DIAS</option>
-                  <option value="15">15 DIAS</option>
-                  <option value="30">30 DIAS</option>
-                  <option value="all">TUDO</option>
+                  <option value="7">ÚLTIMOS 7 DIAS</option>
+                  <option value="15">ÚLTIMOS 15 DIAS</option>
+                  <option value="30">ÚLTIMOS 30 DIAS</option>
+                  <option value="all">TODO PERÍODO</option>
                 </select>
               </div>
             </div>
           </div>
           
-          <div className="bg-bg-panel border border-border-subtle rounded-3xl overflow-hidden shadow-2xl">
+          <div className="bg-white border border-border-subtle rounded-3xl overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-border-subtle bg-zinc-800/10">
-                    <th className="px-5 py-4 text-[10px] font-black text-zinc-500 uppercase tracking-widest">Produto</th>
-                    <th className="px-5 py-4 text-[10px] font-black text-zinc-500 uppercase tracking-widest text-right">Mov</th>
-                    <th className="px-5 py-4 text-[10px] font-black text-zinc-500 uppercase tracking-widest text-right">Saldo</th>
+                  <tr className="border-b border-zinc-200 bg-zinc-50">
+                    <th className="px-5 py-4 text-[10px] font-black text-zinc-600 uppercase tracking-widest leading-none">Produto</th>
+                    <th className="px-5 py-4 text-[10px] font-black text-zinc-600 uppercase tracking-widest text-right leading-none">Quantidade</th>
+                    <th className="px-5 py-4 text-[10px] font-black text-zinc-600 uppercase tracking-widest text-right leading-none">Novo Saldo</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-800/50">
+                <tbody className="divide-y divide-zinc-100">
                   {loading ? (
-                    <tr><td colSpan={3} className="px-6 py-12 text-center text-zinc-600 animate-pulse text-[10px] font-bold uppercase tracking-widest">Buscando...</td></tr>
+                    <tr><td colSpan={3} className="px-6 py-12 text-center text-zinc-400 animate-pulse text-[10px] font-bold uppercase tracking-widest">Sincronizando...</td></tr>
                   ) : filteredLogs.length === 0 ? (
-                    <tr><td colSpan={3} className="px-6 py-12 text-center text-zinc-600 font-bold uppercase text-[10px] tracking-widest">Nada encontrado</td></tr>
+                    <tr><td colSpan={3} className="px-6 py-12 text-center text-zinc-600 font-bold uppercase text-[10px] tracking-widest italic">Nenhuma movimentação registrada</td></tr>
                   ) : filteredLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-zinc-800/20 transition-colors">
+                    <tr key={log.id} className="hover:bg-zinc-50/50 transition-colors">
                       <td className="px-5 py-4">
-                        <div className="font-bold text-white uppercase tracking-tight text-[11px] leading-tight">{log.productName}</div>
-                        <div className="text-[9px] text-zinc-700 font-black uppercase mt-1">
+                        <div className="font-bold text-zinc-900 uppercase tracking-tight text-[11px] leading-tight">{log.productName}</div>
+                        <div className="text-[9px] text-zinc-400 font-bold uppercase mt-1">
                           {log.createdAt?.toDate 
                             ? log.createdAt.toDate().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) 
-                            : 'Recente'}
+                            : 'Recente'} {log.reason ? `• ${log.reason}` : ""}
                         </div>
                       </td>
                       <td className={cn(
                         "px-5 py-4 text-right font-mono font-bold text-xs tracking-tight",
-                        log.type === 'entry' ? "text-brand-accent" : 
-                        log.type === 'count' ? "text-blue-500" : "text-brand-danger"
+                        log.type === 'entry' ? "text-brand-accent bg-emerald-50/30" : "text-brand-danger bg-rose-50/30"
                       )}>
-                        {log.type === 'entry' ? '+' : log.type === 'count' ? '=' : '-'}{log.quantity}
+                        {log.type === 'entry' ? '+' : '-'}{log.quantity}
                       </td>
-                      <td className="px-5 py-4 text-right font-mono font-bold text-xs text-white tracking-tight">
+                      <td className="px-5 py-4 text-right font-mono font-bold text-xs text-zinc-800 tracking-tight">
                         {log.newStock}
                       </td>
                     </tr>
@@ -172,47 +178,48 @@ export default function Inventory() {
         {/* Low Stock Alerts Sidebar */}
         <div className="space-y-4">
           <div className="flex items-center gap-2 mb-2">
-            <AlertCircle size={16} className="text-brand-danger" />
-            <h2 className="text-lg font-bold text-white uppercase tracking-tight">Alertas Críticos</h2>
+            <AlertCircle size={16} className="text-brand-danger" strokeWidth={2.5} />
+            <h2 className="text-lg font-bold text-zinc-900 uppercase tracking-tight">Alertas Críticos</h2>
           </div>
           <div className="space-y-3">
-            {products.filter(p => p.type === 'unit' && p.stockQuantity <= p.minStock).length === 0 ? (
-              <div className="p-10 bg-zinc-900 border border-border-subtle rounded-3xl text-center flex flex-col items-center gap-3">
-                <div className="w-12 h-12 bg-emerald-500/10 rounded-full flex items-center justify-center text-brand-accent">
-                  <ClipboardCheck size={24} />
+            {products.filter(p => p.stockQuantity <= p.minStock).length === 0 ? (
+              <div className="p-10 bg-white border border-border-subtle rounded-3xl text-center flex flex-col items-center gap-3 shadow-sm">
+                <div className="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center text-brand-accent">
+                  <ClipboardCheck size={22} strokeWidth={2.5} />
                 </div>
                 <p className="text-zinc-600 font-bold uppercase text-[10px] tracking-widest leading-relaxed">Estoque saudável.<br/>Monitoramento em dia.</p>
               </div>
-            ) : products.filter(p => p.type === 'unit' && p.stockQuantity <= p.minStock).map(p => (
-              <div key={p.id} className="bg-bg-panel border border-border-subtle p-5 rounded-2xl flex items-center justify-between group hover:border-zinc-700 transition-all">
+            ) : products.filter(p => p.stockQuantity <= p.minStock).map(p => (
+              <div key={p.id} className="bg-white border border-border-subtle p-5 rounded-2xl flex items-center justify-between group hover:border-zinc-300 transition-all shadow-sm">
                 <div>
-                  <h4 className="font-bold text-white group-hover:text-brand-primary transition-colors uppercase tracking-tight text-xs leading-none mb-2">{p.name}</h4>
-                  <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">Saldo: <span className="text-brand-danger">{p.stockQuantity}</span> / Mín: {p.minStock}</p>
+                  <h4 className="font-extrabold text-zinc-900 group-hover:text-brand-primary transition-colors uppercase tracking-tight text-xs leading-none mb-2">{p.name}</h4>
+                  <p className="text-[10px] text-zinc-450 font-bold uppercase tracking-widest">Saldo: <span className="text-brand-danger font-black">{p.stockQuantity}</span> / Mín: {p.minStock}</p>
                 </div>
                 <button 
                   onClick={() => openAdjustment('entry')}
-                  className="p-2.5 bg-zinc-800 text-zinc-500 hover:text-white hover:bg-zinc-700 rounded-xl transition-all"
+                  className="p-2.5 bg-zinc-50 text-zinc-500 hover:text-white hover:bg-brand-accent rounded-xl transition-all"
+                  title="Abastecer"
                 >
-                  <Plus size={16} />
+                  <Plus size={15} strokeWidth={3} />
                 </button>
               </div>
             ))}
           </div>
 
-          <div className="mt-8 p-6 bg-zinc-900 border border-border-subtle rounded-3xl">
-              <h4 className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-4">Lançamento Rápido</h4>
+          <div className="mt-8 p-6 bg-amber-50/20 border border-amber-100 rounded-3xl">
+              <h4 className="text-[10px] font-black text-amber-900 uppercase tracking-widest mb-4">Lançamento Rápido</h4>
              <div className="grid grid-cols-2 gap-3">
-                <button onClick={() => openAdjustment('entry')} className="flex flex-col items-center gap-2 p-4 bg-bg-panel border border-border-subtle rounded-2xl hover:border-brand-primary transition-colors hover:bg-zinc-800/50">
-                  <ArrowUpRight size={16} className="text-brand-accent" />
-                  <span className="text-[9px] font-black uppercase text-zinc-500">Entrada</span>
+                <button onClick={() => openAdjustment('entry')} className="flex flex-col items-center gap-2 p-4 bg-white border border-zinc-200 rounded-2xl hover:border-brand-accent transition-all hover:bg-emerald-50/40 shadow-sm">
+                  <ArrowUpRight size={16} className="text-brand-accent" strokeWidth={2.5} />
+                  <span className="text-[9px] font-black uppercase text-zinc-600">Entrada</span>
                 </button>
-                <button onClick={() => openAdjustment('exit')} className="flex flex-col items-center gap-2 p-4 bg-bg-panel border border-border-subtle rounded-2xl hover:border-brand-danger transition-colors hover:bg-zinc-800/50">
-                  <ArrowDownLeft size={16} className="text-brand-danger" />
-                  <span className="text-[9px] font-black uppercase text-zinc-500">Saída</span>
+                <button onClick={() => openAdjustment('exit')} className="flex flex-col items-center gap-2 p-4 bg-white border border-zinc-200 rounded-2xl hover:border-brand-danger transition-all hover:bg-rose-50/40 shadow-sm">
+                  <ArrowDownLeft size={16} className="text-brand-danger" strokeWidth={2.5} />
+                  <span className="text-[9px] font-black uppercase text-zinc-600">Saída</span>
                 </button>
              </div>
-             <p className="mt-4 text-[9px] text-zinc-600 font-bold uppercase tracking-widest leading-relaxed text-center italic">
-               * Use "Entrada" para compras e "Saída" para quebras ou consumo próprio.
+             <p className="mt-4 text-[9px] text-zinc-400 font-bold uppercase tracking-widest leading-relaxed text-center italic">
+               * Preencha as movimentações para atualizar instantaneamente o estoque e registrar o fluxo financeiro.
              </p>
           </div>
         </div>
@@ -226,13 +233,13 @@ export default function Inventory() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsAdjusting(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/45 backdrop-blur-sm shadow-inner"
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative bg-[#16191F] border border-slate-800 w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl"
+              className="relative bg-white border border-zinc-250 w-full max-w-xl rounded-3xl overflow-hidden shadow-xl"
             >
               <AdjustStockForm 
                 products={products} 
@@ -247,10 +254,10 @@ export default function Inventory() {
   );
 }
 
-function AdjustStockForm({ products, initialType, onClose }: { products: Product[], initialType: 'entry' | 'exit' | 'count', onClose: () => void }) {
+function AdjustStockForm({ products, initialType, onClose }: { products: Product[], initialType: 'entry' | 'exit', onClose: () => void }) {
   const [productSearch, setProductSearch] = useState("");
   const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
-  const [type, setType] = useState<'entry' | 'exit' | 'count'>(initialType);
+  const [type, setType] = useState<'entry' | 'exit'>(initialType);
   const [quantity, setQuantity] = useState(1);
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(false);
@@ -272,29 +279,20 @@ function AdjustStockForm({ products, initialType, onClose }: { products: Product
     let newStock = product.stockQuantity;
     if (type === 'entry') newStock += quantity;
     else if (type === 'exit') newStock -= quantity;
-    else newStock = quantity;
 
-    // Only updating unit type stock
-    if (product.type === 'unit' || type === 'count') {
-      await ProductService.update(selectedProductId, { stockQuantity: newStock });
-    }
+    await ProductService.update(selectedProductId, { stockQuantity: newStock });
 
     let totalValue = 0;
     let totalProfit = 0;
 
     if (type === 'entry') {
-      // Entry is purchase (Negative flow)
+      // Entry is purchase (Negative flow - expense)
       totalValue = -(product.costPrice * quantity);
       totalProfit = 0;
     } else if (type === 'exit') {
-      // Exit is sale (Positive flow)
+      // Exit is sale (Positive flow - profit)
       totalValue = +(product.sellPrice * quantity);
       totalProfit = (product.sellPrice - product.costPrice) * quantity;
-    } else if (type === 'count') {
-      const diff = quantity - product.stockQuantity;
-      if (diff < 0) {
-        totalProfit = product.costPrice * diff;
-      }
     }
 
     await InventoryService.log({
@@ -303,8 +301,8 @@ function AdjustStockForm({ products, initialType, onClose }: { products: Product
       type,
       quantity,
       previousStock: product.stockQuantity,
-      newStock: product.type === 'unit' ? newStock : 0,
-      reason: reason || (type === 'exit' ? 'Venda realizada' : (type === 'entry' ? 'Compra de mercadoria' : 'Ajuste de estoque')),
+      newStock,
+      reason: reason || (type === 'exit' ? 'Venda realizada' : 'Compra de mercadoria'),
       costPrice: product.costPrice,
       sellPrice: product.sellPrice,
       totalValue,
@@ -316,25 +314,25 @@ function AdjustStockForm({ products, initialType, onClose }: { products: Product
   };
 
   return (
-    <div className="p-6 md:p-8 space-y-6 md:space-y-8">
+    <div className="p-6 md:p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-           <h2 className="text-xl font-bold text-white uppercase tracking-tight text-lg">Ajuste de Estoque</h2>
-           <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mt-1">Registrar fluxo de mercadoria</p>
+           <h2 className="text-lg font-black text-zinc-900 uppercase tracking-tight">Movimentar Entrada / Saída</h2>
+           <p className="text-[9px] text-zinc-400 font-bold uppercase tracking-widest mt-0.5">Defina o item e o fluxo de estoque</p>
         </div>
-        <button onClick={onClose} className="text-zinc-500 hover:text-white transition-colors">
-          <X size={24} />
+        <button onClick={onClose} className="text-zinc-450 hover:text-zinc-950 transition-all outline-none">
+          <X size={20} />
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2 flex flex-col relative">
-          <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Pesquisar Produto</label>
+          <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Pesquisar Produto do Catálogo</label>
           <div className="relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-700" />
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
             <input 
-              placeholder="NOME OU CÓDIGO..."
-              className="w-full bg-bg-panel border border-border-subtle rounded-xl py-4 pl-12 pr-4 text-white placeholder:text-zinc-800 focus:outline-none focus:border-brand-primary transition-colors text-xs font-bold uppercase"
+              placeholder="DIGITE O NOME OU CÓDIGO DO INSUMO..."
+              className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-4 pl-12 pr-4 text-zinc-900 placeholder:text-zinc-300 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-bold uppercase"
               value={productSearch}
               onChange={(e) => {
                 setProductSearch(e.target.value);
@@ -342,7 +340,7 @@ function AdjustStockForm({ products, initialType, onClose }: { products: Product
               }}
             />
             {productSearch && !selectedProductId && (
-              <div className="absolute left-0 right-0 top-full mt-2 bg-zinc-900 border border-zinc-800 rounded-2xl z-50 shadow-2xl overflow-hidden max-h-[250px] overflow-y-auto">
+              <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-zinc-200 rounded-2xl z-50 shadow-xl overflow-hidden max-h-[250px] overflow-y-auto">
                 {searchResults.map(p => (
                   <button 
                     key={p.id}
@@ -351,25 +349,22 @@ function AdjustStockForm({ products, initialType, onClose }: { products: Product
                       setSelectedProductId(p.id!);
                       setProductSearch(p.name);
                     }}
-                    className="w-full text-left p-4 hover:bg-zinc-800 border-b border-zinc-800 last:border-0 transition-colors"
+                    className="w-full text-left p-4 hover:bg-zinc-50 border-b border-zinc-100 last:border-0 transition-colors"
                   >
-                    <p className="text-[10px] font-black text-white uppercase tracking-tight">{p.name}</p>
-                    <p className="text-[9px] text-zinc-600 font-mono mt-1">ESTOQUE ATUAL: {p.stockQuantity} | CÓD: {p.code}</p>
+                    <p className="text-[10px] font-black text-zinc-800 uppercase tracking-tight">{p.name}</p>
+                    <p className="text-[9px] text-zinc-450 font-mono mt-0.5">ESTOQUE ATUAL: {p.stockQuantity} | CÓD: {p.code}</p>
                   </button>
                 ))}
                 {searchResults.length === 0 && (
-                  <div className="p-4 text-[10px] text-zinc-700 uppercase font-black tracking-widest text-center italic">Ops! Nada encontrado</div>
+                  <div className="p-4 text-[10px] text-zinc-500 uppercase font-black tracking-widest text-center italic">Ops! Produto não localizado</div>
                 )}
               </div>
             )}
           </div>
         </div>
 
-        <div className={cn(
-          "grid gap-2",
-          type === 'count' ? "grid-cols-1" : "grid-cols-2"
-        )}>
-          {type !== 'count' ? (['entry', 'exit'] as const).map((t) => (
+        <div className="grid grid-cols-2 gap-2">
+          {(['entry', 'exit'] as const).map((t) => (
             <button
               key={t}
               type="button"
@@ -377,26 +372,24 @@ function AdjustStockForm({ products, initialType, onClose }: { products: Product
               className={cn(
                 "p-4 rounded-xl border transition-all text-[10px] font-black uppercase tracking-widest flex items-center justify-center text-center",
                 type === t 
-                  ? "border-brand-primary bg-brand-primary/5 text-brand-primary shadow-lg shadow-brand-primary/5" 
-                  : "border-border-subtle bg-bg-panel text-zinc-500 hover:border-zinc-700"
+                  ? t === 'entry'
+                    ? "border-brand-accent bg-emerald-50/50 text-emerald-800 shadow-sm"
+                    : "border-brand-danger bg-rose-50/50 text-rose-800 shadow-sm"
+                  : "border-zinc-200 bg-white text-zinc-500 hover:border-zinc-305"
               )}
             >
               {t === 'entry' ? 'Compra (+ Estoque)' : 'Venda (- Estoque)'}
             </button>
-          )) : (
-            <div className="p-4 rounded-xl border border-blue-500/30 bg-blue-500/5 text-blue-400 text-[10px] font-black uppercase tracking-widest text-center">
-              Ajuste Inventário (Contagem Real)
-            </div>
-          )}
+          ))}
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2 flex flex-col">
-            <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">{type === 'count' ? 'Qtd Real' : 'Quantidade'}</label>
+            <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Quantidade</label>
             <input 
               type="number"
               required
-              className="bg-bg-panel border border-border-subtle rounded-xl p-4 text-white focus:outline-none focus:border-brand-primary transition-colors text-lg font-black"
+              className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-[15px] font-mono font-bold"
               value={quantity}
               onChange={(e) => setQuantity(Number(e.target.value))}
             />
@@ -404,8 +397,8 @@ function AdjustStockForm({ products, initialType, onClose }: { products: Product
           <div className="space-y-2 flex flex-col">
             <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Observação (Opcional)</label>
             <input 
-              placeholder={type === 'exit' ? 'Ex: Balcão...' : 'Ex: Reposição...'}
-              className="bg-bg-panel border border-border-subtle rounded-xl p-4 text-white placeholder:text-zinc-800 focus:outline-none focus:border-brand-primary transition-colors text-sm font-bold h-[62px]"
+              placeholder={type === 'exit' ? 'Ex: Consumo, Balcão...' : 'Ex: Nota fiscal, Reposição...'}
+              className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 placeholder:text-zinc-300 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-semibold"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
@@ -416,14 +409,14 @@ function AdjustStockForm({ products, initialType, onClose }: { products: Product
           <button 
             onClick={onClose}
             type="button"
-            className="flex-1 px-6 py-4 border border-border-subtle rounded-2xl text-zinc-500 font-bold uppercase tracking-widest hover:bg-zinc-800 transition-all text-[10px]"
+            className="flex-1 px-5 py-3.5 border border-zinc-300 rounded-xl text-zinc-650 font-bold uppercase tracking-widest hover:bg-zinc-100 transition-all text-[9.5px]"
           >
             Cancelar
           </button>
           <button 
             type="submit"
             disabled={loading}
-            className="flex-1 bg-brand-primary hover:bg-amber-400 disabled:opacity-30 text-black px-6 py-4 rounded-2xl font-black uppercase tracking-widest transition-all shadow-xl shadow-brand-primary/10"
+            className="flex-1 bg-brand-primary hover:bg-amber-700 disabled:opacity-30 text-white px-5 py-3.5 rounded-xl font-black uppercase tracking-widest transition-all shadow-md shadow-brand-primary/10 text-[9.5px]"
           >
             {loading ? 'Processando...' : 'Confirmar Registro'}
           </button>

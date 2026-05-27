@@ -5,16 +5,16 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   
-  --color-brand-primary: #f59e0b; /* amber-500 */
-  --color-brand-accent: #34d399; /* emerald-400 */
-  --color-brand-danger: #fb7185; /* rose-400 */
-  --color-bg-main: #0f1115;
-  --color-bg-panel: #16191e;
-  --color-border-subtle: #27272a; /* zinc-800 */
+  --color-brand-primary: #d97706; /* amber-600 */
+  --color-brand-accent: #059669; /* emerald-600 */
+  --color-brand-danger: #e11d48; /* rose-600 */
+  --color-bg-main: #f9fafb;     /* zinc-50 */
+  --color-bg-panel: #ffffff;    /* white */
+  --color-border-subtle: #e5e7eb; /* zinc-200 */
 }
 
 body {
-  @apply bg-bg-main text-zinc-300;
+  @apply bg-bg-main text-zinc-800;
   font-family: var(--font-sans);
 }
 
@@ -28,6 +28,6 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-zinc-800 rounded-full hover:bg-zinc-700 transition-colors;
+  @apply bg-zinc-200 rounded-full hover:bg-zinc-300 transition-colors;
 }
 

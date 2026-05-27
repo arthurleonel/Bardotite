@@ -47,117 +47,109 @@ export default function Products() {
   );
 
   return (
-    <div className="p-4 md:p-8 space-y-6">
+    <div className="p-4 md:p-8 space-y-6 max-w-[1600px] mx-auto pb-24">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-light text-white tracking-tight uppercase"><span className="font-bold">Meus</span> Produtos</h1>
-          <p className="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mt-1">Gerenciamento de unidades e doses</p>
+          <h1 className="text-2xl md:text-3xl font-light text-zinc-950 tracking-tight uppercase"><span className="font-bold">Meus</span> Produtos</h1>
+          <p className="text-zinc-400 text-[10px] font-black uppercase tracking-widest mt-1">Gerenciamento de estoque e controle de preços</p>
         </div>
         <button 
           onClick={() => setIsAdding(true)}
-          className="bg-brand-primary hover:bg-amber-400 text-black px-6 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/10 active:scale-95 text-xs uppercase tracking-widest"
+          className="bg-brand-primary hover:bg-amber-700 text-white px-6 py-3 rounded-xl font-black transition-all flex items-center justify-center gap-2 shadow-md shadow-brand-primary/10 active:scale-95 text-xs uppercase tracking-widest"
         >
-          <Plus size={16} />
+          <Plus size={15} strokeWidth={3} />
           <span>Cadastrar Produto</span>
         </button>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 max-w-2xl">
         {[
-          { label: "Total Produtos", value: products.length, color: "text-white" },
-          { label: "Estoque Baixo", value: products.filter(p => p.stockQuantity <= p.minStock && p.type === 'unit').length, color: "text-brand-danger" },
-          { label: "Doses/Bebidas", value: products.filter(p => p.type === 'dose').length, color: "text-white" },
+          { label: "Total Produtos Cadastrados", value: products.length, color: "text-zinc-900 border-l-brand-primary" },
+          { label: "Itens com Estoque Baixo", value: products.filter(p => p.stockQuantity <= p.minStock).length, color: "text-brand-danger border-l-brand-danger" },
         ].map((stat, i) => (
-          <div key={i} className="bg-bg-panel border border-border-subtle p-5 rounded-2xl flex flex-col">
-              <p className="text-[10px] text-zinc-500 uppercase font-black tracking-widest mb-2">{stat.label}</p>
-              <h3 className={cn("text-2xl font-light tracking-tight", stat.color)}>{stat.value}</h3>
+          <div key={i} className={cn("bg-white border border-border-subtle p-5 rounded-2xl flex flex-col border-l-4 shadow-sm", stat.color)}>
+              <p className="text-[9px] text-zinc-405 uppercase font-black tracking-widest mb-2">{stat.label}</p>
+              <h3 className="text-2xl font-black tracking-tight">{stat.value}</h3>
           </div>
         ))}
       </div>
 
       {/* Filters & Search */}
       <div className="flex flex-col sm:flex-row gap-4">
-        <div className="flex-1 flex bg-bg-panel border border-border-subtle rounded-xl overflow-hidden focus-within:border-brand-primary/50 transition-colors">
-          <div className="flex items-center px-4 bg-zinc-800 text-[10px] font-mono text-brand-primary font-bold tracking-widest">BUSCA</div>
+        <div className="flex-1 flex bg-white border border-border-subtle rounded-xl overflow-hidden focus-within:border-brand-primary transition-all shadow-sm">
+          <div className="flex items-center px-4 bg-zinc-50 border-r border-zinc-200 text-[10px] font-mono text-zinc-500 font-bold tracking-widest">BUSCA</div>
           <input 
             type="text" 
-            placeholder="NOME OU CÓDIGO MANUAL..." 
-            className="bg-transparent border-none focus:ring-0 px-4 py-3 w-full text-white placeholder-zinc-700 text-xs font-bold uppercase tracking-widest"
+            placeholder="NOME OU CÓDIGO DO INSUMO..." 
+            className="bg-transparent border-none focus:ring-0 px-4 py-3 w-full text-zinc-800 placeholder-zinc-300 text-xs font-black uppercase tracking-widest outline-none"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <button className="bg-bg-panel border border-border-subtle text-zinc-500 px-6 py-3 rounded-xl hover:bg-zinc-800 transition-colors flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
-          <Filter size={14} />
-          <span>Filtros</span>
-        </button>
       </div>
 
       {/* Products List */}
-      <div className="bg-bg-panel border border-border-subtle rounded-3xl overflow-hidden shadow-2xl">
+      <div className="bg-white border border-border-subtle rounded-3xl overflow-hidden shadow-sm">
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border-subtle bg-zinc-800/10">
-                <th className="px-6 py-4 text-[10px] font-black text-zinc-500 uppercase tracking-widest leading-none">Cód</th>
-                <th className="px-6 py-4 text-[10px] font-black text-zinc-500 uppercase tracking-widest leading-none">Produto / Tipo</th>
-                <th className="px-6 py-4 text-[10px] font-black text-zinc-500 uppercase tracking-widest text-center leading-none">Saldo</th>
-                <th className="px-6 py-4 text-[10px] font-black text-zinc-500 uppercase tracking-widest text-right leading-none">Custo</th>
-                <th className="px-6 py-4 text-[10px] font-black text-zinc-500 uppercase tracking-widest text-right leading-none">Venda</th>
-                <th className="px-6 py-4 text-[10px] font-black text-zinc-500 uppercase tracking-widest text-center leading-none">Ações</th>
+              <tr className="border-b border-zinc-200 bg-zinc-50">
+                <th className="px-6 py-4 text-[10px] font-black text-zinc-600 uppercase tracking-widest leading-none">Cód</th>
+                <th className="px-6 py-4 text-[10px] font-black text-zinc-600 uppercase tracking-widest leading-none">Produto</th>
+                <th className="px-6 py-4 text-[10px] font-black text-zinc-600 uppercase tracking-widest text-center leading-none">Estoque Atual</th>
+                <th className="px-6 py-4 text-[10px] font-black text-zinc-600 uppercase tracking-widest text-right leading-none">Preço Custo</th>
+                <th className="px-6 py-4 text-[10px] font-black text-zinc-600 uppercase tracking-widest text-right leading-none">Preço Venda</th>
+                <th className="px-6 py-4 text-[10px] font-black text-zinc-600 uppercase tracking-widest text-center leading-none">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/50">
+            <tbody className="divide-y divide-zinc-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center text-zinc-600 animate-pulse text-[10px] font-bold uppercase tracking-widest">Sincronizando...</td>
+                  <td colSpan={6} className="px-6 py-16 text-center text-zinc-400 animate-pulse text-[10px] font-bold uppercase tracking-widest">Sincronizando...</td>
                 </tr>
               ) : filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center">
+                  <td colSpan={6} className="px-6 py-16 text-center">
                     <p className="text-zinc-600 font-bold uppercase text-[10px] tracking-widest italic">Nenhum produto cadastrado</p>
                   </td>
                 </tr>
               ) : filteredProducts.map((p) => (
-                <tr key={p.id} className="hover:bg-zinc-800/20 transition-colors group">
-                  <td className="px-6 py-5 font-mono text-brand-primary font-bold text-sm tracking-tight text-xs">
+                <tr key={p.id} className="hover:bg-zinc-50/50 transition-colors group">
+                  <td className="px-6 py-5 font-mono text-amber-700 font-bold text-sm tracking-tight text-xs">
                     {p.code}
                   </td>
                   <td className="px-6 py-5">
                     <div>
-                      <div className="font-bold text-white uppercase tracking-tight text-xs leading-tight">{p.name}</div>
-                      <div className="text-[9px] text-zinc-600 font-bold uppercase tracking-widest mt-1">
-                        {p.type === 'unit' ? 'Unidade' : 'Dose'}
-                      </div>
+                      <div className="font-bold text-zinc-900 uppercase tracking-tight text-xs leading-tight">{p.name}</div>
                     </div>
                   </td>
                   <td className="px-6 py-5 text-center">
                     <div className={cn(
-                      "font-bold text-xs",
-                      p.type === 'unit' && p.stockQuantity <= p.minStock ? "text-brand-danger" : "text-white"
+                      "font-extrabold text-xs",
+                      p.stockQuantity <= p.minStock ? "text-brand-danger" : "text-zinc-900"
                     )}>
-                      {p.type === 'unit' ? p.stockQuantity : '—'}
+                      {p.stockQuantity}
                     </div>
                   </td>
-                  <td className="px-6 py-5 text-right text-zinc-700 font-mono text-[10px]">
+                  <td className="px-6 py-5 text-right text-zinc-500 font-mono text-[10px] font-semibold">
                     R$ {p.costPrice.toFixed(2)}
                   </td>
-                  <td className="px-6 py-5 text-right text-white font-mono font-bold text-xs">
+                  <td className="px-6 py-5 text-right text-zinc-800 font-mono font-bold text-xs">
                     R$ {p.sellPrice.toFixed(2)}
                   </td>
                   <td className="px-6 py-5">
                     <div className="flex justify-center items-center gap-1">
                       <button 
                         onClick={() => setEditingProduct(p)}
-                        className="p-2 text-zinc-700 hover:text-white transition-all outline-none" title="Editar">
-                        <Edit2 size={14} />
+                        className="p-2 text-zinc-400 hover:text-zinc-950 transition-all outline-none" title="Editar">
+                        <Edit2 size={13} strokeWidth={2.5} />
                       </button>
                       <button 
                         onClick={() => handleDelete(p.id!, p.name)}
-                        className="p-2 text-zinc-700 hover:text-brand-danger transition-all outline-none" title="Excluir">
-                        <Trash2 size={14} />
+                        className="p-2 text-zinc-400 hover:text-brand-danger transition-all outline-none" title="Excluir">
+                        <Trash2 size={13} strokeWidth={2.5} />
                       </button>
                     </div>
                   </td>
@@ -168,37 +160,31 @@ export default function Products() {
         </div>
 
         {/* Mobile View */}
-        <div className="md:hidden divide-y divide-zinc-800/50">
+        <div className="md:hidden divide-y divide-zinc-100">
           {loading ? (
-             <div className="p-12 text-center text-zinc-600 animate-pulse text-[9px] font-black uppercase">Carregando catálogo...</div>
+             <div className="p-12 text-center text-zinc-400 animate-pulse text-[9px] font-black uppercase">Carregando catálogo...</div>
           ) : filteredProducts.length === 0 ? (
-             <div className="p-12 text-center text-zinc-800 text-[10px] font-black uppercase italic">Sem produtos</div>
+             <div className="p-12 text-center text-zinc-650 text-[10px] font-black uppercase italic">Sem produtos</div>
           ) : filteredProducts.map(p => (
             <div key={p.id} className="p-5 flex items-center justify-between gap-4">
                <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-white font-bold uppercase text-[11px] truncate tracking-tight">{p.name}</h3>
-                    <span className={cn(
-                      "text-[7px] font-black uppercase px-1 rounded border",
-                      p.type === 'unit' ? "text-zinc-500 border-zinc-800" : "text-brand-primary border-brand-primary/20"
-                    )}>
-                      {p.type === 'unit' ? 'UN' : 'DS'}
-                    </span>
+                    <h3 className="text-zinc-900 font-bold uppercase text-[11px] truncate tracking-tight">{p.name}</h3>
                   </div>
-                  <p className="text-zinc-600 font-mono text-[9px] uppercase tracking-tighter">CÓD: {p.code}</p>
-                  <p className="text-white font-bold font-mono text-[11px] mt-2 tracking-tight">R$ {p.sellPrice.toFixed(2)}</p>
+                  <p className="text-zinc-400 font-mono text-[9px] uppercase tracking-tighter">CÓD: {p.code}</p>
+                  <p className="text-zinc-950 font-black font-mono text-[11px] mt-2 tracking-tight">R$ {p.sellPrice.toFixed(2)}</p>
                </div>
                <div className="flex flex-col items-end gap-3">
                   <div className={cn(
-                    "bg-zinc-900 border px-2.5 py-1 rounded-lg flex items-center gap-2",
-                    p.type === 'unit' && p.stockQuantity <= p.minStock ? "border-brand-danger/30 text-brand-danger" : "border-zinc-800 text-zinc-500"
+                    "bg-zinc-50 border px-2.5 py-1 rounded-lg flex items-center gap-2",
+                    p.stockQuantity <= p.minStock ? "border-brand-danger/20 text-brand-danger" : "border-zinc-200 text-zinc-500"
                   )}>
                     <span className="text-[7px] font-black uppercase tracking-widest">QTD</span>
-                    <span className="text-white font-mono font-bold text-xs">{p.type === 'unit' ? p.stockQuantity : '—'}</span>
+                    <span className="text-zinc-900 font-mono font-bold text-xs">{p.stockQuantity}</span>
                   </div>
                   <div className="flex gap-1">
-                     <button onClick={() => setEditingProduct(p)} className="p-2 text-zinc-700 hover:text-white"><Edit2 size={16} /></button>
-                     <button onClick={() => handleDelete(p.id!, p.name)} className="p-2 text-zinc-700 hover:text-brand-danger"><Trash2 size={16} /></button>
+                     <button onClick={() => setEditingProduct(p)} className="p-2 text-zinc-400 hover:text-zinc-950"><Edit2 size={15} /></button>
+                     <button onClick={() => handleDelete(p.id!, p.name)} className="p-2 text-zinc-400 hover:text-brand-danger"><Trash2 size={15} /></button>
                   </div>
                </div>
             </div>
@@ -214,13 +200,13 @@ export default function Products() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => { setIsAdding(false); setEditingProduct(null); }}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm shadow-inner"
+              className="absolute inset-0 bg-black/45 backdrop-blur-sm"
             />
             <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-[#16191F] border border-slate-800 w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl"
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="relative bg-white border border-zinc-200 w-full max-w-2xl rounded-3xl overflow-hidden shadow-xl"
             >
               <ProductForm 
                 initialData={editingProduct || undefined} 
@@ -249,10 +235,12 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
     if (!formData.name || !formData.code) return;
     
     setLoading(true);
+    // Explicitly enforce 'unit' type
+    const payload = { ...formData, type: 'unit' as const };
     if (initialData?.id) {
-      await ProductService.update(initialData.id, formData);
+      await ProductService.update(initialData.id, payload);
     } else {
-      await ProductService.add(formData as any);
+      await ProductService.add(payload as any);
     }
     setLoading(false);
     onClose();
@@ -260,59 +248,36 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
 
   return (
     <div className="flex flex-col h-full max-h-[90vh]">
-      <div className="p-6 border-b border-zinc-800 flex items-center justify-between bg-zinc-800/20">
+      <div className="p-6 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
         <div>
-          <h2 className="text-xl font-bold text-white uppercase tracking-tight">
+          <h2 className="text-lg font-black text-zinc-900 uppercase tracking-tight">
             {initialData ? 'Editar Produto' : 'Novo Produto'}
           </h2>
-          <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mt-1">Configure as propriedades do item</p>
+          <p className="text-[9px] text-zinc-400 font-bold uppercase tracking-widest mt-0.5">Configure as propriedades do seu item</p>
         </div>
-        <button onClick={onClose} className="text-zinc-500 hover:text-white transition-colors">
-          <X size={24} />
+        <button onClick={onClose} className="text-zinc-450 hover:text-zinc-950 transition-colors">
+          <X size={20} />
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-8">
-        {/* Type Selection */}
-        <div className="space-y-3">
-          <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Tipo de Mercadoria</label>
-          <div className="grid grid-cols-2 gap-3">
-            {(['unit', 'dose'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setFormData({ ...formData, type: t })}
-                className={cn(
-                  "p-5 rounded-2xl border transition-all flex flex-col items-center gap-2",
-                  formData.type === t 
-                    ? "border-brand-primary bg-brand-primary/5 text-brand-primary" 
-                    : "border-border-subtle bg-bg-panel text-zinc-500 hover:border-zinc-700"
-                )}
-              >
-                {t === 'unit' ? <Package size={24} /> : <Beer size={24} />}
-                <span className="text-[10px] font-black uppercase tracking-widest">{t === 'unit' ? 'Unidade' : 'Dose'}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
+      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2 flex flex-col">
-            <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Código Único</label>
+            <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Código Único (CÓD)</label>
             <input 
               required
               placeholder="Ex: CER-01"
-              className="bg-bg-panel border border-border-subtle rounded-xl p-4 text-white placeholder:text-zinc-800 focus:outline-none focus:border-brand-primary transition-colors text-sm font-bold uppercase"
+              className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 placeholder:text-zinc-300 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-bold uppercase"
               value={formData.code || ''}
               onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
             />
           </div>
           <div className="space-y-2 flex flex-col">
-            <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Nome Completo</label>
+            <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Nome do Produto</label>
             <input 
               required
-              placeholder="Ex: Heineken LN ou Dose Jack Daniels"
-              className="bg-bg-panel border border-border-subtle rounded-xl p-4 text-white placeholder:text-zinc-800 focus:outline-none focus:border-brand-primary transition-colors text-sm font-bold"
+              placeholder="Ex: HEINEKEN COPO 350ML..."
+              className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 placeholder:text-zinc-300 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-bold uppercase"
               value={formData.name || ''}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             />
@@ -326,7 +291,7 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
               type="number"
               step="0.01"
               required
-              className="bg-bg-panel border border-border-subtle rounded-xl p-4 text-white focus:outline-none focus:border-brand-primary transition-colors text-sm font-bold"
+              className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-bold font-mono"
               value={formData.costPrice || 0}
               onChange={(e) => setFormData({ ...formData, costPrice: parseFloat(e.target.value) })}
             />
@@ -337,7 +302,7 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
               type="number"
               step="0.01"
               required
-              className="bg-bg-panel border border-brand-primary/20 rounded-xl p-4 text-brand-primary focus:outline-none focus:border-brand-primary transition-colors text-lg font-black"
+              className="bg-zinc-50 border border-brand-primary/20 rounded-xl p-4 text-zinc-900 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-sm font-black font-mono shadow-sm"
               value={formData.sellPrice || 0}
               onChange={(e) => setFormData({ ...formData, sellPrice: parseFloat(e.target.value) })}
             />
@@ -346,47 +311,40 @@ function ProductForm({ initialData, onClose }: { initialData?: Product, onClose:
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2 flex flex-col">
-            <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Estoque Inicial</label>
+            <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Estoque Inicial (Saldo)</label>
             <input 
               type="number"
               required
-              disabled={formData.type === 'dose'}
-              placeholder={formData.type === 'dose' ? 'N/A para doses' : ''}
-              className={cn(
-                "bg-bg-panel border rounded-xl p-4 text-white focus:outline-none focus:border-brand-primary transition-colors text-sm font-bold",
-                formData.type === 'dose' ? "border-zinc-800 opacity-30 cursor-not-allowed" : "border-border-subtle"
-              )}
+              className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-bold font-mono"
               value={formData.stockQuantity ?? 0}
               onChange={(e) => setFormData({ ...formData, stockQuantity: parseInt(e.target.value) })}
             />
           </div>
-          {formData.type === 'unit' && (
-            <div className="space-y-2 flex flex-col">
-              <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Estoque Mínimo (Alerta)</label>
-              <input 
-                type="number"
-                required
-                className="bg-bg-panel border border-border-subtle rounded-xl p-4 text-white focus:outline-none focus:border-brand-primary transition-colors text-sm font-bold"
-                value={formData.minStock ?? 5}
-                onChange={(e) => setFormData({ ...formData, minStock: parseInt(e.target.value) })}
-              />
-            </div>
-          )}
+          <div className="space-y-2 flex flex-col">
+            <label className="text-[10px] font-black uppercase text-zinc-500 tracking-widest ml-1">Estoque Mínimo (Alerta)</label>
+            <input 
+              type="number"
+              required
+              className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-zinc-900 focus:outline-none focus:border-brand-primary focus:bg-white transition-all text-xs font-bold font-mono"
+              value={formData.minStock ?? 5}
+              onChange={(e) => setFormData({ ...formData, minStock: parseInt(e.target.value) })}
+            />
+          </div>
         </div>
       </form>
 
-      <div className="p-8 border-t border-zinc-800 bg-zinc-900/50 flex gap-4">
+      <div className="p-6 border-t border-zinc-200 bg-zinc-50 flex gap-4">
         <button 
           onClick={onClose}
           type="button"
-          className="flex-1 px-6 py-4 border border-border-subtle rounded-2xl text-zinc-500 font-bold uppercase tracking-widest hover:bg-zinc-800 transition-all text-[10px]"
+          className="flex-1 px-5 py-3.5 border border-zinc-300 rounded-xl text-zinc-650 font-bold uppercase tracking-widest hover:bg-zinc-100 transition-all text-[9px]"
         >
           Cancelar
         </button>
         <button 
           onClick={handleSubmit}
           disabled={loading}
-          className="flex-1 bg-brand-primary hover:bg-amber-400 disabled:opacity-30 text-black px-6 py-4 rounded-2xl font-black uppercase tracking-widest transition-all shadow-xl shadow-brand-primary/10"
+          className="flex-1 bg-brand-primary hover:bg-amber-700 disabled:opacity-30 text-white px-5 py-3.5 rounded-xl font-black uppercase tracking-widest transition-all shadow-md shadow-brand-primary/10 text-[9px]"
         >
           {loading ? 'Salvando...' : 'Finalizar Cadastro'}
         </button>

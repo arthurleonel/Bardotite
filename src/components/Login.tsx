@@ -31,29 +31,29 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
+        className="w-full max-w-sm"
       >
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-brand-primary/10 border border-brand-primary/20 mb-6">
-            <Beer size={40} className="text-brand-primary" />
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-brand-primary/10 border border-brand-primary/25 mb-5 shadow-sm">
+            <Beer size={38} className="text-brand-primary" />
           </div>
-          <h1 className="text-4xl font-light text-white tracking-tighter uppercase">Bardo<span className="font-bold">Tite</span></h1>
-          <p className="text-zinc-500 font-bold uppercase text-[10px] tracking-widest mt-2 italic">Sistema de Gestão Inteligente</p>
+          <h1 className="text-3xl font-black text-zinc-900 tracking-tighter uppercase leading-none">Bardo<span className="text-zinc-400 font-normal">Tite</span></h1>
+          <p className="text-zinc-500 font-bold uppercase text-[9px] tracking-widest mt-2 italic">Sistema de Gestão de Estoque</p>
         </div>
 
-        <div className="bg-bg-panel border border-border-subtle p-8 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-brand-primary to-transparent opacity-30" />
+        <div className="bg-bg-panel border border-border-subtle p-8 rounded-[2.5rem] shadow-xl relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-brand-primary/50 to-transparent" />
           
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <label className="text-zinc-600 text-[10px] font-black uppercase tracking-widest pl-2">Usuário</label>
+              <label className="text-zinc-500 text-[9px] font-black uppercase tracking-widest pl-1">Usuário</label>
               <div className="relative">
-                <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-700" />
+                <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input 
                   type="text"
                   required
-                  placeholder="Seu usuário..."
-                  className="w-full bg-zinc-900/50 border border-border-subtle rounded-2xl py-4 pl-12 pr-6 text-white text-sm font-bold uppercase placeholder:text-zinc-800 focus:border-brand-primary outline-none transition-all"
+                  placeholder="DIGITE SEU USUÁRIO..."
+                  className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl py-4 pl-12 pr-6 text-zinc-900 text-xs font-bold uppercase placeholder:text-zinc-300 focus:border-brand-primary focus:bg-white outline-none transition-all"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                 />
@@ -61,14 +61,14 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
             </div>
 
             <div className="space-y-2">
-              <label className="text-zinc-600 text-[10px] font-black uppercase tracking-widest pl-2">Senha</label>
+              <label className="text-zinc-500 text-[9px] font-black uppercase tracking-widest pl-1">Senha</label>
               <div className="relative">
-                <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-700" />
+                <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input 
                   type="password"
                   required
-                  placeholder="Sua senha..."
-                  className="w-full bg-zinc-900/50 border border-border-subtle rounded-2xl py-4 pl-12 pr-6 text-white text-sm font-bold uppercase placeholder:text-zinc-800 focus:border-brand-primary outline-none transition-all"
+                  placeholder="••••••••"
+                  className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl py-4 pl-12 pr-6 text-zinc-900 text-xs font-bold placeholder:text-zinc-300 focus:border-brand-primary focus:bg-white outline-none transition-all"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -76,7 +76,7 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
             </div>
 
             {error && (
-              <p className="text-brand-danger text-[10px] font-black uppercase text-center bg-brand-danger/5 py-3 rounded-xl border border-brand-danger/20">
+              <p className="text-brand-danger text-[9px] font-black uppercase text-center bg-rose-50 py-3 rounded-xl border border-rose-100">
                 {error}
               </p>
             )}
@@ -84,19 +84,19 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
             <button 
               type="submit"
               disabled={loading}
-              className="w-full bg-brand-primary text-black font-black py-5 rounded-2xl flex items-center justify-center gap-2 uppercase tracking-widest text-[11px] hover:scale-[1.02] active:scale-95 transition-all shadow-lg shadow-brand-primary/20 disabled:opacity-50 mt-4"
+              className="w-full bg-brand-primary hover:bg-amber-700 text-white font-black py-4.5 rounded-2xl flex items-center justify-center gap-2 uppercase tracking-widest text-[10px] hover:scale-[1.01] active:scale-95 transition-all shadow-md shadow-brand-primary/10 disabled:opacity-50 mt-4"
             >
               {loading ? "Autenticando..." : (
                 <>
                   <span>Entrar no Sistema</span>
-                  <LogIn size={16} strokeWidth={3} />
+                  <LogIn size={14} strokeWidth={3} />
                 </>
               )}
             </button>
           </form>
         </div>
 
-        <p className="text-center text-zinc-700 text-[9px] font-black uppercase tracking-widest mt-8">
+        <p className="text-center text-zinc-400 text-[8px] font-black uppercase tracking-widest mt-8">
           Acesso Restrito &copy; 2026 BardoTite v2.0
         </p>
       </motion.div>

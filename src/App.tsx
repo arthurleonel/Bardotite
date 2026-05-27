@@ -36,11 +36,11 @@ function SidebarItem({ to, icon: Icon, label, active }: { to: string, icon: any,
       className={cn(
         "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 group text-xs uppercase tracking-widest",
         active 
-          ? "bg-zinc-800 text-white font-semibold" 
-          : "text-zinc-500 hover:bg-zinc-800/50 hover:text-zinc-300"
+          ? "bg-amber-50 text-amber-800 font-extrabold border-l-4 border-amber-600 rounded-r-lg rounded-l-none" 
+          : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 font-medium"
       )}
     >
-      <Icon size={16} className={cn("transition-transform duration-200", active ? "scale-110" : "group-hover:scale-110")} />
+      <Icon size={16} className={cn("transition-transform duration-200", active ? "scale-110 text-amber-700" : "group-hover:scale-110 text-zinc-500")} />
       <span>{label}</span>
     </Link>
   );
@@ -58,14 +58,13 @@ function Layout({ children, user, onLogout }: { children: ReactNode, user: User,
   }, [location.pathname]);
 
   const menuItems = [
-    { to: "/", icon: LayoutDashboard, label: "Dashboard" },
     { to: "/products", icon: Package, label: "Produtos" },
     { to: "/inventory", icon: ClipboardList, label: "Estoque" },
     { to: "/reports", icon: TrendingUp, label: "Relatórios" },
   ];
 
   return (
-    <div className="flex min-h-screen bg-bg-main text-zinc-300 font-sans overflow-x-hidden">
+    <div className="flex min-h-screen bg-bg-main text-zinc-800 font-sans overflow-x-hidden">
       {/* Mobile Overlay */}
       <AnimatePresence>
         {isSidebarOpen && (
@@ -74,7 +73,7 @@ function Layout({ children, user, onLogout }: { children: ReactNode, user: User,
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[45] md:hidden"
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[45] md:hidden"
           />
         )}
       </AnimatePresence>
@@ -89,14 +88,14 @@ function Layout({ children, user, onLogout }: { children: ReactNode, user: User,
         <div className="p-6 flex flex-col h-full overflow-y-auto">
           <div className="flex items-center justify-between mb-10 px-2 lg:justify-start">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-brand-primary rounded-lg flex items-center justify-center text-black font-bold shadow-lg shadow-brand-primary/10">
+              <div className="w-8 h-8 bg-brand-primary rounded-lg flex items-center justify-center text-white font-bold shadow-lg shadow-brand-primary/15">
                 <Beer size={18} />
               </div>
-              <h1 className="text-xl font-semibold tracking-tight text-white uppercase">Bardo<span className="text-zinc-500">Tite</span></h1>
+              <h1 className="text-xl font-black tracking-tight text-zinc-900 uppercase">Bardo<span className="text-zinc-400">Tite</span></h1>
             </div>
             <button 
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden p-2 text-zinc-500 hover:text-white"
+              className="md:hidden p-2 text-zinc-400 hover:text-zinc-900"
             >
               <X size={20} />
             </button>
@@ -121,7 +120,7 @@ function Layout({ children, user, onLogout }: { children: ReactNode, user: User,
             <SidebarItem to="/settings" icon={SettingsIcon} label="Ajustes" active={location.pathname === "/settings"} />
             <button 
               onClick={onLogout}
-              className="flex items-center gap-3 px-4 py-3 rounded-lg text-zinc-500 hover:bg-rose-500/10 hover:text-rose-400 transition-all text-xs uppercase tracking-widest"
+              className="flex items-center gap-3 px-4 py-3 rounded-lg text-zinc-500 hover:bg-rose-50 hover:text-rose-600 transition-all text-xs font-semibold uppercase tracking-widest"
             >
               <LogOut size={16} />
               <span>Sair do Sistema</span>
@@ -132,20 +131,20 @@ function Layout({ children, user, onLogout }: { children: ReactNode, user: User,
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="h-16 border-b border-border-subtle bg-bg-panel/50 backdrop-blur-md flex items-center px-8 sticky top-0 z-40">
+        <header className="h-16 border-b border-border-subtle bg-bg-panel/90 backdrop-blur-md flex items-center px-8 sticky top-0 z-40">
           <button 
             onClick={() => setSidebarOpen(!isSidebarOpen)}
-            className="md:hidden p-2 text-zinc-500 hover:text-white"
+            className="md:hidden p-2 text-zinc-500 hover:text-zinc-900"
           >
             {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
           
           <div className="ml-auto flex items-center gap-4">
             <div className="flex flex-col items-end">
-              <span className="text-xs font-bold text-white uppercase tracking-widest">{user?.name}</span>
-              <span className="text-[10px] text-zinc-500 font-bold uppercase">{user?.role}</span>
+              <span className="text-xs font-bold text-zinc-900 uppercase tracking-widest">{user?.name}</span>
+              <span className="text-[10px] text-zinc-400 font-bold uppercase">{user?.role}</span>
             </div>
-            <div className="w-10 h-10 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-brand-primary font-bold shadow-inner">
+            <div className="w-10 h-10 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-brand-primary font-black shadow-sm">
               {user?.name.charAt(0)}
             </div>
           </div>
@@ -158,7 +157,7 @@ function Layout({ children, user, onLogout }: { children: ReactNode, user: User,
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.15 }}
               className="w-full h-full"
             >
               {children}
@@ -195,12 +194,12 @@ export default function App() {
     <Router>
       <Layout user={user} onLogout={handleLogout}>
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={<Navigate to="/products" replace />} />
           <Route path="/products" element={<Products />} />
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<Navigate to="/" />} />
+          <Route path="*" element={<Navigate to="/products" replace />} />
         </Routes>
       </Layout>
     </Router>
