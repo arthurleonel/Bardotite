@@ -16,10 +16,20 @@ const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
     throw new Error('Não autorizado');
   }
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.message || 'Erro na requisição');
+    let errorMessage = 'Erro na requisição';
+    try {
+      const error = await response.json();
+      errorMessage = error.message || error.error || errorMessage;
+    } catch (e) {
+      // Body not JSON
+    }
+    throw new Error(errorMessage);
   }
-  return response.json();
+  if (response.status === 204) {
+    return null;
+  }
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 };
 
 export interface User {

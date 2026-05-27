@@ -36,8 +36,14 @@ export default function Products() {
 
   const handleDelete = async (id: number | string, name: string) => {
     if (confirm(`Deseja realmente excluir o produto "${name}"?`)) {
-      await ProductService.delete(id);
-      loadProducts();
+      try {
+        await ProductService.delete(id);
+        // Snappy visual feedback by filtering out deleted product instantly from state
+        setProducts(prev => prev.filter(p => p.id !== id));
+      } catch (err: any) {
+        alert(err.message || "Não foi possível excluir o produto. Verifique se ele está associado a movimentações ou vendas.");
+        loadProducts(); // Sync state to be sure
+      }
     }
   };
 

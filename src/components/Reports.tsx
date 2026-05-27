@@ -15,11 +15,30 @@ export default function Reports() {
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState("month");
   
+  // Custom date range state
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
   // Accordion state to collapse/expand transactions to make it clean visually
   const [expandedLogs, setExpandedLogs] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     loadData();
+    
+    // Set default custom dates (current month)
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    
+    const formatDate = (d: Date) => {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+    
+    setStartDate(formatDate(firstDay));
+    setEndDate(formatDate(lastDay));
   }, []);
 
   const loadData = async () => {
@@ -38,25 +57,6 @@ export default function Reports() {
       ...prev,
       [id]: !prev[id]
     }));
-  };
-
-  // Helper to generate dynamic month list for filtering
-  const getRecentMonths = () => {
-    const months = [];
-    const now = new Date();
-    const monthNames = [
-      "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-      "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
-    ];
-    // Generate options for the last 12 calendar months
-    for (let i = 0; i < 12; i++) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push({
-        value: `month-${d.getFullYear()}-${d.getMonth()}`,
-        label: `${monthNames[d.getMonth()]} de ${d.getFullYear()}`
-      });
-    }
-    return months;
   };
 
   const filteredLogs = logs.filter(log => {
@@ -83,11 +83,16 @@ export default function Reports() {
       if (timeRange === "year") {
         return logDate.getFullYear() === now.getFullYear();
       }
-      if (timeRange.startsWith("month-")) {
-        const [_, yearStr, monthStr] = timeRange.split("-");
-        const targetYear = parseInt(yearStr);
-        const targetMonth = parseInt(monthStr);
-        return logDate.getMonth() === targetMonth && logDate.getFullYear() === targetYear;
+      if (timeRange === "custom") {
+        if (startDate) {
+          const start = new Date(startDate + "T00:00:00");
+          if (logDate < start) return false;
+        }
+        if (endDate) {
+          const end = new Date(endDate + "T23:59:59");
+          if (logDate > end) return false;
+        }
+        return true;
       }
       if (timeRange === "all") {
         return true;
@@ -117,18 +122,6 @@ export default function Reports() {
     return acc;
   }, 0);
 
-  const totalRevenue = filteredLogs.reduce((acc, log) => {
-    if (log.type === 'exit' || log.type === 'sale') {
-      const val = log.totalValue !== undefined && log.totalValue !== null && log.totalValue !== 0
-        ? log.totalValue 
-        : (log.sellPrice * log.quantity);
-      return acc + val;
-    }
-    return acc;
-  }, 0);
-
-  const profitMargin = totalRevenue > 0 ? (totalProfit / totalRevenue) * 105 - 5 : 0; // Margem base formatada com safety bounds
-
   return (
     <div className="p-4 md:p-8 space-y-6 max-w-[1600px] mx-auto pb-24">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -136,7 +129,8 @@ export default function Reports() {
           <h1 className="text-2xl md:text-3xl font-light text-zinc-950 tracking-tight uppercase">Relatório <span className="font-bold">Financeiro</span></h1>
           <p className="text-zinc-400 text-[10px] font-black uppercase tracking-widest mt-1">Acompanhamento de despesas, receitas e rentabilidade</p>
         </div>
-        <div className="flex gap-2">
+        
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div className="relative">
             <select 
               value={timeRange}
@@ -144,28 +138,45 @@ export default function Reports() {
                 setTimeRange(e.target.value);
                 setExpandedLogs({}); // Reset accordions on period change
               }}
-              className="w-full md:w-64 bg-white border border-border-subtle text-zinc-700 pl-4 pr-10 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest focus:outline-none focus:border-brand-primary appearance-none hover:border-zinc-350 transition-colors shadow-sm cursor-pointer"
+              className="w-full sm:w-64 bg-white border border-border-subtle text-zinc-700 pl-4 pr-10 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest focus:outline-none focus:border-brand-primary appearance-none hover:border-zinc-350 transition-colors shadow-sm cursor-pointer"
             >
-              <optgroup label="Períodos Gerais">
-                <option value="today">Hoje</option>
-                <option value="week">Últimos 7 dias</option>
-                <option value="month">Este Mês</option>
-                <option value="year">Este Ano</option>
-                <option value="all">Todo o Período</option>
-              </optgroup>
-              <optgroup label="Filtrar por Mês Específico">
-                {getRecentMonths().map((m) => (
-                  <option key={m.value} value={m.value}>{m.label}</option>
-                ))}
-              </optgroup>
+              <option value="month">Este Mês</option>
+              <option value="today">Hoje</option>
+              <option value="week">Últimos 7 dias</option>
+              <option value="year">Este Ano</option>
+              <option value="custom">Filtrar por Período (Calendário)</option>
+              <option value="all">Todo o Período</option>
             </select>
             <Calendar size={13} className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-400" />
           </div>
+
+          {timeRange === "custom" && (
+            <div className="flex items-center gap-2 animate-fade-in">
+              <div className="flex items-center gap-1.5 bg-white border border-border-subtle rounded-xl px-3 py-1.5 shadow-sm">
+                <span className="text-[8px] font-black uppercase text-zinc-400">De</span>
+                <input 
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="bg-transparent border-none text-[10px] font-bold text-zinc-800 outline-none p-1 focus:ring-0 uppercase cursor-pointer"
+                />
+              </div>
+              <div className="flex items-center gap-1.5 bg-white border border-border-subtle rounded-xl px-3 py-1.5 shadow-sm">
+                <span className="text-[8px] font-black uppercase text-zinc-400">Até</span>
+                <input 
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="bg-transparent border-none text-[10px] font-bold text-zinc-800 outline-none p-1 focus:ring-0 uppercase cursor-pointer"
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Simplified Financial Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
         <div className="bg-white border border-border-subtle p-6 rounded-2xl flex flex-col border-l-4 border-l-brand-danger shadow-sm">
           <p className="text-zinc-400 text-[9px] font-black uppercase tracking-widest mb-1">Despesas no Período</p>
           <h3 className="text-2xl font-black tracking-tight text-brand-danger font-mono">
@@ -180,14 +191,6 @@ export default function Reports() {
             R$ {totalProfit.toFixed(2)}
           </h3>
           <p className="text-[9px] text-zinc-450 mt-2 font-bold uppercase leading-none">Margem bruta deduzida do custo original das saídas</p>
-        </div>
-
-        <div className="bg-white border border-border-subtle p-6 rounded-2xl flex flex-col border-l-4 border-l-brand-primary shadow-sm">
-          <p className="text-zinc-400 text-[9px] font-black uppercase tracking-widest mb-1">Margem Financeira Comercial</p>
-          <h3 className="text-2xl font-black tracking-tight text-amber-600 font-mono">
-            {profitMargin > 0 ? `${profitMargin.toFixed(1)}%` : "0.0%"}
-          </h3>
-          <p className="text-[9px] text-zinc-450 mt-2 font-bold uppercase leading-none">Rentabilidade média ponderada das saídas de estoque</p>
         </div>
       </div>
 
