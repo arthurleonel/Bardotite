@@ -178,3 +178,11 @@ export const SaleService = {
     return logs.filter(l => l.type === 'sale' || l.type === 'exit') as any;
   }
 };
+
+export const SystemService = {
+  async resetSystem(): Promise<{ success: boolean; message: string }> {
+    return apiFetch('/api/system/reset', {
+      method: 'POST'
+    });
+  }
+};

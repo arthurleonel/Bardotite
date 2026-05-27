@@ -205,23 +205,6 @@ export default function Inventory() {
               </div>
             ))}
           </div>
-
-          <div className="mt-8 p-6 bg-amber-50/20 border border-amber-100 rounded-3xl">
-              <h4 className="text-[10px] font-black text-amber-900 uppercase tracking-widest mb-4">Lançamento Rápido</h4>
-             <div className="grid grid-cols-2 gap-3">
-                <button onClick={() => openAdjustment('entry')} className="flex flex-col items-center gap-2 p-4 bg-white border border-zinc-200 rounded-2xl hover:border-brand-accent transition-all hover:bg-emerald-50/40 shadow-sm">
-                  <ArrowUpRight size={16} className="text-brand-accent" strokeWidth={2.5} />
-                  <span className="text-[9px] font-black uppercase text-zinc-600">Entrada</span>
-                </button>
-                <button onClick={() => openAdjustment('exit')} className="flex flex-col items-center gap-2 p-4 bg-white border border-zinc-200 rounded-2xl hover:border-brand-danger transition-all hover:bg-rose-50/40 shadow-sm">
-                  <ArrowDownLeft size={16} className="text-brand-danger" strokeWidth={2.5} />
-                  <span className="text-[9px] font-black uppercase text-zinc-600">Saída</span>
-                </button>
-             </div>
-             <p className="mt-4 text-[9px] text-zinc-400 font-bold uppercase tracking-widest leading-relaxed text-center italic">
-               * Preencha as movimentações para atualizar instantaneamente o estoque e registrar o fluxo financeiro.
-             </p>
-          </div>
         </div>
       </div>
 

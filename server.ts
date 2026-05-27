@@ -97,10 +97,15 @@ app.put("/api/products/:id", authenticateToken, async (req, res) => {
 });
 
 app.delete("/api/products/:id", authenticateToken, async (req, res) => {
+  const productId = parseInt(req.params.id);
   try {
-    await prisma.product.delete({ where: { id: parseInt(req.params.id) } });
+    await prisma.$transaction([
+      prisma.inventoryLog.deleteMany({ where: { productId } }),
+      prisma.product.delete({ where: { id: productId } })
+    ]);
     res.sendStatus(204);
   } catch (error) {
+    console.error("Erro ao deletar produto:", error);
     res.status(400).json({ error: "Erro ao deletar produto" });
   }
 });
@@ -205,6 +210,26 @@ app.post("/api/inventory/logs", authenticateToken, async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(400).json({ error: "Erro ao criar log" });
+  }
+});
+
+// --- SYSTEM RESET (ZERAR SISTEMA) ---
+app.post("/api/system/reset", authenticateToken, async (req, res) => {
+  if ((req as any).user.role !== 'admin') {
+    return res.status(403).json({ message: "Apenas administradores podem zerar o sistema" });
+  }
+
+  try {
+    await prisma.$transaction([
+      prisma.saleItem.deleteMany(),
+      prisma.sale.deleteMany(),
+      prisma.inventoryLog.deleteMany(),
+      prisma.product.deleteMany(),
+    ]);
+    res.json({ success: true, message: "Sistema zerado com sucesso" });
+  } catch (error) {
+    console.error("Erro ao zerar o sistema:", error);
+    res.status(500).json({ error: "Erro ao zerar o sistema" });
   }
 });
 
